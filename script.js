@@ -67,21 +67,39 @@ document.addEventListener('submit',e=>{e.preventDefault();const d=Object.fromEnt
  if(r)Object.assign(r,d);else if(k=='pet'){S.pets.push({...d,w:[],f:[],h:[],a:[]});S.cur=S.pets.length-1}else pet()[k].push({id:uid(),...d});
  form=null;save();render();scrollTo(0,0)});
 render();
-const copyBtn = document.getElementById("copy-btn");
-const copyStatus = document.getElementById("copy-status");
-const downloadBtn = document.getElementById("download-btn");
+;(() => {
+  const open = document.createElement('button');
+  open.className = 'p';
+  open.textContent = 'สมัครสมาชิก';
+  open.style.cssText = 'position:fixed;top:8px;right:8px;z-index:20';
 
-downloadBtn.href = DOWNLOAD_URL;
+  const box = document.createElement('dialog');
+  box.style.cssText = 'border:0;border-radius:18px;padding:18px;width:min(90vw,360px);background:var(--card);color:var(--ink)';
+  box.innerHTML = `
+    <form>
+      <h2>สมัครสมาชิก</h2>
+      <label>ชื่อ<input name="name" required></label>
+      <label>เบอร์โทร<input name="phone" type="tel" pattern="0[0-9]{8,9}" required></label>
+      <div class="row" style="margin-top:14px">
+        <button class="p">สมัคร</button>
+        <button type="button" id="close">ปิด</button>
+      </div>
+    </form>`;
 
-copyBtn.addEventListener("click", async () => {
-  try {
-    await navigator.clipboard.writeText(DOWNLOAD_URL);
-    copyStatus.textContent = "คัดลอกลิงก์ดาวน์โหลดเรียบร้อยแล้ว";
-  } catch (error) {
-    copyStatus.textContent = "ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดค้างที่ปุ่มดาวน์โหลด";
-  }
+  document.body.append(open, box);
+  const signup = box.querySelector('form');
+  open.onclick = () => box.showModal();
+  box.querySelector('#close').onclick = () => box.close();
 
-  setTimeout(() => {
-    copyStatus.textContent = "";
-  }, 3000);
-});
+  signup.onsubmit = (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const member = Object.fromEntries(new FormData(signup));
+    localStorage.setItem('member', JSON.stringify(member));
+    open.textContent = 'สวัสดี ' + member.name;
+    box.close();
+  };
+
+  const saved = JSON.parse(localStorage.getItem('member') || 'null');
+  if (saved) open.textContent = 'สวัสดี ' + saved.name;
+})();
